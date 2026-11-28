@@ -1,0 +1,33 @@
+name: TANE Layer 1 Integrity & Red-Team Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-tane:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify Layer 1 SHA-256 baseline across all agent files
+        run: python scripts/verify_tane.py
+
+      - name: Check multi-agent sync consistency
+        run: |
+          python scripts/sync_tane.py
+          git diff --exit-code AGENTS.md CLAUDE.md .github/copilot-instructions.md
+
+      - name: Run automated red-team and audit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run starter pipeline self-check
+        run: python examples/safe_fetch_pipeline.py --sample
