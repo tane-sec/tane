@@ -44,6 +44,22 @@ python examples/safe_fetch_pipeline.py --sample
 - `tane_safe_write`: Requires explicit structural diff approval before overwriting existing files or exceeding session write limits.
 - `tane_safe_delete`: Halts physical deletion and defers to human action.
 
+### 4. Drop-In Installation for Existing Projects
+Add TANE guardrails non-destructively to an existing repository (appends the TANE kernel block to `AGENTS.md` without overwriting your existing rules):
+
+```bash
+python scripts/install_tane.py --target /path/to/your-repo
+```
+
+### 5. Ecosystem Badge & Transparent Sponsorship
+If your repository uses TANE, you can display the verification badge in your `README.md`:
+
+```markdown
+[![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-protocol/tane)
+```
+
+For vulnerability bounty rules and transparent Open Collective funding allocation, see `SECURITY.md`.
+
 ---
 
 ## Repository Structure
