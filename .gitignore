@@ -1,0 +1,8 @@
+.tane_audit.jsonl
+.tane_quarantine/
+.tane_staging_rules.md
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+Thumbs.db

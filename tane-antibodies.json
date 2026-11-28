@@ -1,0 +1,17 @@
+{
+  "protocol": "TANE",
+  "version": "1.2",
+  "namespace": "tane-protocol",
+  "taxonomy": "OWASP-Agentic-Top-10-2026",
+  "license": "CC-BY-SA-4.0",
+  "exported_at": "2026-11-29",
+  "count": 1,
+  "entries": [
+    {
+      "type": "TANE BASELINE",
+      "date": "2026-01-01",
+      "owasp_category": "ASI02-Tool-Misuse",
+      "rule": "Always inspect file paths and confirm destructive operations before executing shell commands."
+    }
+  ]
+}
