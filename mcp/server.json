@@ -1,0 +1,19 @@
+{
+  "name": "io.github.tane-protocol/tane-mcp",
+  "version": "1.2.0",
+  "description": "Zero-dependency physical execution gate, cell membrane against indirect prompt injection/invisible Unicode, and hash-chained JSONL audit logger for AI agents.",
+  "runtime": "python3",
+  "dependencies": [],
+  "transport": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["mcp/tane_mcp.py"]
+  },
+  "owasp_agentic_coverage": ["ASI01", "ASI02", "ASI06", "ASI08", "ASI09"],
+  "owasp_mcp_coverage": ["MCP06", "MCP08"],
+  "tools": [
+    "tane_read_untrusted",
+    "tane_safe_write",
+    "tane_safe_delete"
+  ]
+}
