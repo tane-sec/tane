@@ -4,7 +4,9 @@
 
 It separates **what must never change** (human primacy, reversibility, and explicit approval gates) from **what should continuously improve** (acquired defensive rules and operational lessons), aligned with **AAIF** (`AGENTS.md` / `SKILL.md` / `MCP` / `A2A`) and **OWASP Top 10 for Agentic Applications (`ASI01`–`ASI10`)**.
 
-`AGENTS.md` is the single source of truth. IDE copies are projections of its marker block.
+`AGENTS.md` is the single source of truth. `CLAUDE.md` and `.github/copilot-instructions.md` mirror its marker block. `.cursor/rules/tane.mdc` is an always-on Layer 1–2 projection; the antibody registry stays in `AGENTS.md` Section 3.3.
+
+Requires Python 3.10 or newer.
 
 ---
 
@@ -53,19 +55,40 @@ The server anchors its workspace by walking parent directories until it finds `A
 python scripts/tane.py install --target /path/to/your-repo
 ```
 
-This updates the `AGENTS.md` marker block, copies the CLI, MCP server, skill, Cursor MCP config, integrity workflow, and `DATA_LICENSE.md`, then runs `sync`. In the target repository:
+This updates the `AGENTS.md` marker block, copies the CLI, MCP server, skill, integrity workflow, `LICENSE`, and `DATA_LICENSE.md`, merges a `tane-mcp` entry into an existing `.cursor/mcp.json` without removing other servers, runs `sync`, and writes `tane-antibodies.json` plus `data/tane-antibodies.jsonl`. The copied workflow runs the unit tests and the sample pipeline only when `tests/` and `examples/` exist. In the target repository:
 
 ```bash
 python scripts/tane.py verify
 ```
 
-### 5. Badge
+### 5. Scan, consult, and snippet
+
+```bash
+python scripts/tane.py scan path/to/untrusted.csv
+python scripts/tane.py scan https://example.com/feed.csv
+python scripts/tane.py consult "overwrite config file using another tool"
+python scripts/tane.py snippet
+```
+
+`scan` exits `1` when it finds invisible Unicode or an indirect prompt-injection pattern, and tells you to treat the text under `AGENTS.md`. A clean target exits `0`. `consult` prints matching `owasp_category` and `defensive_rule` lines from `data/tane-antibodies.jsonl` (or from `AGENTS.md` when that file is absent). `snippet` prints the Layer 1–2 reference block for pasting into another project or agent session.
+
+### 6. Badge
 
 ```markdown
 [![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-protocol/tane)
 ```
 
 Vulnerability reports and funding rules are in `SECURITY.md`.
+
+### 7. Protect `main` after publication
+
+The integrity workflow compares Layer 1 with history only on pull requests. A direct push can change the Layer 1 text and `EXPECTED_LAYER1_HASH` together. After the repository is public:
+
+1. Open GitHub → Settings → Rules → Rulesets (or Branches → Add branch protection rule).
+2. Limit the rule to `main`.
+3. Block direct pushes. Require a pull request before merging.
+4. Require the status check for the `verify-tane` job to pass.
+5. Do not allow administrators to bypass the rule.
 
 ---
 
@@ -80,14 +103,14 @@ Vulnerability reports and funding rules are in `SECURITY.md`.
 ├── llms.txt                               # Index pointing at AGENTS.md and README.md
 ├── tane-antibodies.json                   # Deterministic CC BY-SA export
 ├── data/tane-antibodies.jsonl             # Deterministic JSONL export
-├── .cursor/rules/tane.mdc                 # Synced projection plus Cursor front matter
+├── .cursor/rules/tane.mdc                 # Always-on Layer 1–2 projection plus Cursor front matter
 ├── .cursor/mcp.json                       # stdio MCP launch config
 ├── .github/copilot-instructions.md        # Synced projection
 ├── .github/workflows/tane-integrity.yml   # verify, clean sync/export, PR hash guard, tests
 ├── .github/pull_request_template.md
 ├── .agents/skills/tane-guard/SKILL.md
 ├── mcp/tane_mcp.py
-├── scripts/tane.py                        # verify, sync, export, stage, install
+├── scripts/tane.py                        # verify, sync, export, stage, install, scan, consult, snippet
 ├── examples/safe_fetch_pipeline.py
 └── tests/test_tane_redteam.py
 ```
@@ -96,5 +119,5 @@ Vulnerability reports and funding rules are in `SECURITY.md`.
 
 ## Licenses
 
-- **MIT** (`LICENSE`): code under `scripts/`, `mcp/`, `examples/`, `tests/`, and `.github/workflows/`.
-- **CC BY-SA 4.0** (`DATA_LICENSE.md`): `AGENTS.md` and its synced copies, the skill, and the antibody datasets.
+- **MIT** (`LICENSE`): code under `scripts/`, `mcp/`, `examples/`, `tests/`, and `.github/` automation.
+- **CC BY-SA 4.0** (`DATA_LICENSE.md`): `AGENTS.md` and its synced copies, the skill, and the antibody datasets (`tane-antibodies.json`, `data/`).
