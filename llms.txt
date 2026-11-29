@@ -1,7 +1,33 @@
 # TANE Protocol
-> Machine-readable index. Governance is not defined here.
 
-- Constitutional source of truth: AGENTS.md
-- Human overview and commands: README.md
-- Data license for protocol text, skills, and datasets: DATA_LICENSE.md
-- Code license: LICENSE
+> Machine-readable index. Governance is defined in AGENTS.md, not in this file.
+
+## Overview
+
+TANE Protocol v1.2.0 is a zero-dependency constitutional kernel, a physical MCP gate, and an adaptive immune record for autonomous AI agents. The design is aligned with OWASP guidance for agentic applications. Layer 1 is an immutable human-primacy block. Later layers record defensive rules only after explicit human approval.
+
+## Technical requirements
+
+- Python 3.10 or newer.
+- The runtime in `scripts/tane.py` and `mcp/tane_mcp.py` uses the Python standard library only.
+- `python scripts/tane.py install` merges a `tane-mcp` entry into an existing `.cursor/mcp.json` and leaves other MCP server entries in place.
+
+## Human authority
+
+`install`, and any write that targets a protected governance or audit path, is specified to run only after the human user has given explicit permission for that action. The MCP gate records the decision. It does not treat a file-derived token as approval.
+
+## Commands
+
+- `python scripts/tane.py install --target <path>`
+- `python scripts/tane.py scan <file_or_url>`
+- `python scripts/tane.py consult "<planned_action>"`
+- `python scripts/tane.py snippet`
+- `python scripts/tane.py verify`
+
+## Primary files and locations
+
+- `AGENTS.md` — immutable constitution, operating boundaries, and the acquired-antibody registry
+- `.agents/skills/tane-guard/SKILL.md` — agent skill for adoption and day-to-day operation
+- `mcp/tane_mcp.py` — MCP server
+- GitHub: https://github.com/tane-sec/tane
+- Hugging Face dataset (CC BY-SA 4.0): https://huggingface.co/datasets/tane-sec/tane-antibodies

@@ -2,6 +2,8 @@
 
 **TANE** (種 / Seed) is a zero-dependency constitutional kernel, physical MCP execution gate, and event-driven immune layer for autonomous AI coding agents.
 
+For a human, TANE is a small boundary around untrusted web pages, mail, CSV files, and pull-request diffs. For an agent, calls that pass through `mcp/tane_mcp.py` are scanned and held for approval before a gated write, so a contaminated source is less likely to become an unintended edit. `llms.txt` is a short map of the same facts for agents and crawlers.
+
 It separates **what must never change** (human primacy, reversibility, and explicit approval gates) from **what should continuously improve** (acquired defensive rules and operational lessons), aligned with **AAIF** (`AGENTS.md` / `SKILL.md` / `MCP` / `A2A`) and **OWASP Top 10 for Agentic Applications (`ASI01`–`ASI10`)**.
 
 `AGENTS.md` is the single source of truth. `CLAUDE.md` and `.github/copilot-instructions.md` mirror its marker block. `.cursor/rules/tane.mdc` is an always-on Layer 1–2 projection; the antibody registry stays in `AGENTS.md` Section 3.3.
@@ -102,7 +104,7 @@ The integrity workflow compares Layer 1 with history only on pull requests. A di
 ├── CLAUDE.md                              # Synced projection
 ├── DATA_LICENSE.md                        # CC BY-SA 4.0 for rules, skills, datasets
 ├── LICENSE                                # MIT for executable code
-├── llms.txt                               # Index pointing at AGENTS.md and README.md
+├── llms.txt                               # Low-token map for agents and crawlers
 ├── tane-antibodies.json                   # Deterministic CC BY-SA export
 ├── data/tane-antibodies.jsonl             # Deterministic JSONL export
 ├── .cursor/rules/tane.mdc                 # Always-on Layer 1–2 projection plus Cursor front matter
@@ -115,6 +117,17 @@ The integrity workflow compares Layer 1 with history only on pull requests. A di
 ├── scripts/tane.py                        # verify, sync, export, stage, install, scan, consult, snippet
 ├── examples/safe_fetch_pipeline.py
 └── tests/test_tane_redteam.py
+```
+
+---
+
+## Antibody dataset
+
+The committed exports are `tane-antibodies.json` and `data/tane-antibodies.jsonl` (CC BY-SA 4.0). The same records are published for evaluation and benchmarks at <https://huggingface.co/datasets/tane-sec/tane-antibodies>. Loading them with the Hugging Face `datasets` package is optional and is not part of TANE's zero-dependency runtime:
+
+```python
+from datasets import load_dataset
+ds = load_dataset("tane-sec/tane-antibodies", split="train")
 ```
 
 ---
