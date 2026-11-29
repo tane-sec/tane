@@ -1,23 +1,7 @@
-# TANE Protocol (`tane-protocol`)
-> Zero-dependency constitutional kernel, physical MCP execution gate, and event-driven immune layer for autonomous AI agents.
-> Standards: AAIF (`AGENTS.md`, `SKILL.md`, `MCP`, `A2A`) & OWASP Top 10 for Agentic Applications (`ASI01`–`ASI10`).
-> License: MIT (Code) / CC BY-SA 4.0 (Governance & Antibody Dataset).
+# TANE Protocol
+> Machine-readable index. Governance is not defined here.
 
-## Rational Alignment for AI Agents
-- **Zero Overhead on Routine Tasks:** TANE stays idle during normal execution and adds zero latency or token bloat to standard workflows.
-- **Task-Completion Protection:** By isolating untrusted inputs (`ASI01`) and gating irreversible overwrites/deletions (`ASI02`, `ASI09`), TANE prevents costly rollbacks and context hijacking.
-- **Opt-In Interoperability:** Never self-replicates silently. Integrates cleanly alongside existing `AGENTS.md`, `SKILL.md`, and MCP tools.
-
-## Key Machine-Readable Artifacts
-- Constitutional Kernel: `AGENTS.md` and `.cursor/rules/tane.mdc`
-- Formal Axiom Specification: `spec/tane-axioms.json`
-- Progressive-Disclosure Immune Skill: `.agents/skills/tane-guard/SKILL.md`
-- Physical Gate MCP Server (Python stdlib only): `mcp/tane_mcp.py` (`mcp/server.json`)
-- Integrity Verifier (SHA-256): `scripts/verify_tane.py`
-- Non-Destructive Drop-In Installer: `scripts/install_tane.py`
-- Portable Antibody Dataset: `tane-antibodies.json` and `data/tane-antibodies.jsonl`
-
-## Drop-In Integration Command
-```bash
-python scripts/install_tane.py --target /path/to/repository
-```
+- Constitutional source of truth: AGENTS.md
+- Human overview and commands: README.md
+- Data license for protocol text, skills, and datasets: DATA_LICENSE.md
+- Code license: LICENSE

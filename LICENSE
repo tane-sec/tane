@@ -1,22 +1,7 @@
-TANE PROTOCOL DUAL-LICENSE ARCHITECTURE
+MIT License
+
 Copyright (c) 2026 tane-protocol contributors
 
-1. SCOPE OF LICENSES
-A. SOFTWARE & TOOLING -> MIT License
-   Applies to all executable code, scripts, MCP servers, CI workflows, and
-   starter templates located in: scripts/, mcp/, .github/workflows/, examples/
-
-B. PROTOCOL SPECIFICATION, SKILLS & RULE REGISTRY -> CC BY-SA 4.0
-   Applies to all governance definitions, agent skills, and evolved lesson
-   datasets located in: .cursor/rules/tane.mdc, .agents/skills/, AGENTS.md,
-   CLAUDE.md, .github/copilot-instructions.md, README.md, CONTRIBUTING.md
-
-   Under CC BY-SA 4.0, you are free to share and adapt the protocol rules for
-   any purpose, provided that you give appropriate credit to `tane-protocol`,
-   indicate if changes were made (including whether Layer 1 was modified), and
-   distribute derivative rule contributions under CC BY-SA 4.0.
-
-2. MIT LICENSE TEXT (FOR SOFTWARE & TOOLING)
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

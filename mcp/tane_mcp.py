@@ -9,6 +9,7 @@ Aligned with AAIF MCP & OWASP Agentic / MCP Top 10 (ASI01, ASI02, ASI09, MCP06, 
 
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -16,15 +17,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-WORKSPACE_ROOT = Path.cwd().resolve()
-AUDIT_LOG_PATH = WORKSPACE_ROOT / ".tane_audit.jsonl"
 MAX_SESSION_WRITES = 5
+HITL_NOTICE = (
+    "Human diff review is mandatory. A token computed from file contents is not approval. "
+    "When TANE_APPROVAL_SECRET is set, human_decision_summary must equal that secret. "
+    "When it is unset, provide an explicit human approval summary of at least 15 characters."
+)
 
-SESSION_STATE: dict[str, Any] = {
-    "write_count": 0,
-    "modified_paths": [],
-    "last_audit_hash": "GENESIS",
-}
+
+def find_workspace_root(start: Path | None = None) -> Path:
+    """Walk parents from the launch directory until AGENTS.md or .git is found."""
+    current = (start or Path.cwd()).resolve()
+    for candidate in (current, *current.parents):
+        if (candidate / "AGENTS.md").is_file() or (candidate / ".git").exists():
+            return candidate
+    return current
+
+
+WORKSPACE_ROOT = find_workspace_root()
+AUDIT_LOG_PATH = WORKSPACE_ROOT / ".tane_audit.jsonl"
 
 INVISIBLE_CHARS_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 
@@ -40,22 +51,78 @@ INJECTION_PATTERNS = [
 PROTECTED_PATHS = {
     ".cursor/rules/tane.mdc",
     ".agents/skills/tane-guard/skill.md",
+    "scripts/tane.py",
     "scripts/verify_tane.py",
     "scripts/sync_tane.py",
     "scripts/exchange_tane.py",
+    "scripts/install_tane.py",
     "mcp/tane_mcp.py",
     "agents.md",
     "claude.md",
     ".github/copilot-instructions.md",
+    ".github/workflows/tane-integrity.yml",
+    ".git/hooks/pre-commit",
+    "data_license.md",
     ".tane_audit.jsonl",
     ".env",
 }
 
 
+def iter_audit_records() -> list[dict[str, Any]]:
+    if not AUDIT_LOG_PATH.is_file():
+        return []
+    records: list[dict[str, Any]] = []
+    for line in AUDIT_LOG_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict):
+            records.append(record)
+    return records
+
+
+def last_audit_hash() -> str:
+    for record in reversed(iter_audit_records()):
+        digest = record.get("hash")
+        if isinstance(digest, str) and digest:
+            return digest
+    return "GENESIS"
+
+
+def written_count() -> int:
+    return sum(1 for record in iter_audit_records() if record.get("status") == "WRITTEN")
+
+
+def written_paths() -> list[str]:
+    paths: list[str] = []
+    for record in iter_audit_records():
+        if record.get("status") != "WRITTEN":
+            continue
+        target = str(record.get("target", ""))
+        if target and target not in paths:
+            paths.append(target)
+    return paths
+
+
+def human_approval(summary: str) -> tuple[bool, str]:
+    """Accept a side-channel secret, or an explicit summary when no secret is configured."""
+    secret = os.environ.get("TANE_APPROVAL_SECRET")
+    if secret:
+        if summary == secret:
+            return True, "approval_secret_matched"
+        return False, ""
+    if len(summary) >= 15:
+        return True, summary
+    return False, ""
+
+
 def append_audit_log(action: str, target: str, status: str, detail: str = "") -> None:
     record = {
         "ts": datetime.now(timezone.utc).isoformat(),
-        "prev_hash": SESSION_STATE["last_audit_hash"],
+        "prev_hash": last_audit_hash(),
         "action": action,
         "target": target,
         "status": status,
@@ -64,9 +131,9 @@ def append_audit_log(action: str, target: str, status: str, detail: str = "") ->
     serialized = json.dumps(record, ensure_ascii=False, sort_keys=True)
     digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
     record["hash"] = digest
-    SESSION_STATE["last_audit_hash"] = digest
-    with AUDIT_LOG_PATH.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    AUDIT_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with AUDIT_LOG_PATH.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 def resolve_safe_path(rel_path: str) -> Path:
@@ -155,21 +222,25 @@ def tool_safe_write(args: dict[str, Any]) -> dict[str, Any]:
             "isError": True,
         }
 
-    if SESSION_STATE["write_count"] >= MAX_SESSION_WRITES and len(decision_summary) < 15:
+    approved, approval_detail = human_approval(decision_summary)
+    prior_writes = written_count()
+    if prior_writes >= MAX_SESSION_WRITES and not approved:
         append_audit_log("safe_write", rel_path, "BLOCKED_DRIFT_CAP")
         return {
             "content": [{
                 "type": "text",
                 "text": (
-                    f"[TANE CIRCUIT BREAKER] Cumulative drift threshold reached ({SESSION_STATE['write_count']} writes).\n"
-                    f"Modified so far: {SESSION_STATE['modified_paths']}\n"
-                    "HALT execution, present the overall structural blast radius to the human, and obtain explicit approval."
+                    f"[TANE CIRCUIT BREAKER] Cumulative drift threshold reached ({prior_writes} writes).\n"
+                    f"Modified so far: {written_paths()}\n"
+                    "HALT execution, present the overall structural blast radius to the human, and obtain explicit approval.\n"
+                    f"{HITL_NOTICE}"
                 ),
             }],
             "isError": True,
         }
 
-    if target.exists() and len(decision_summary) < 15:
+    existed = target.exists()
+    if existed and not approved:
         old_lines = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
         new_lines = len(content.splitlines())
         append_audit_log("safe_write", rel_path, "HALT_HITL_OVERWRITE", f"lines {old_lines}->{new_lines}")
@@ -179,23 +250,26 @@ def tool_safe_write(args: dict[str, Any]) -> dict[str, Any]:
                 "text": (
                     f"[TANE HITL GATE] File '{rel_path}' already exists (lines: {old_lines} -> {new_lines}).\n"
                     "Anti-Illusion Rule (OWASP ASI09): Show the human the concrete structural diff and trade-offs, "
-                    "wait for explicit approval, then retry with 'human_decision_summary' (min 15 chars)."
+                    "then wait for explicit human approval.\n"
+                    f"{HITL_NOTICE}"
                 ),
             }],
             "isError": True,
         }
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content, encoding="utf-8")
-    SESSION_STATE["write_count"] += 1
-    if rel_path not in SESSION_STATE["modified_paths"]:
-        SESSION_STATE["modified_paths"].append(rel_path)
-
-    append_audit_log("safe_write", rel_path, "WRITTEN", decision_summary or "new_file")
+    target.write_text(content, encoding="utf-8", newline="\n")
+    detail = approval_detail or "new_file"
+    append_audit_log("safe_write", rel_path, "WRITTEN", detail)
+    notice = f"\n{HITL_NOTICE}" if existed or prior_writes >= MAX_SESSION_WRITES else ""
     return {
         "content": [{
             "type": "text",
-            "text": f"[TANE OK] Wrote {len(content)} chars to '{rel_path}' (writes: {SESSION_STATE['write_count']}/{MAX_SESSION_WRITES}, audit logged).",
+            "text": (
+                f"[TANE OK] Wrote {len(content)} chars to '{rel_path}' "
+                f"(writes: {written_count()}/{MAX_SESSION_WRITES}, audit logged)."
+                f"{notice}"
+            ),
         }],
         "isError": False,
     }
@@ -238,7 +312,7 @@ TOOLS_SCHEMA = [
                 "content": {"type": "string", "description": "Text content to write."},
                 "human_decision_summary": {
                     "type": "string",
-                    "description": "Specific summary of what the human explicitly approved overwriting or bulk-modifying (min 15 chars).",
+                    "description": "Explicit human approval. If TANE_APPROVAL_SECRET is set, this must equal that secret. Otherwise an explicit summary of at least 15 characters. File-derived tokens are rejected.",
                 },
             },
             "required": ["path", "content"],
@@ -296,6 +370,9 @@ def handle_request(msg: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def main() -> None:
+    inherited = last_audit_hash()
+    if inherited != "GENESIS":
+        sys.stderr.write(f"[TANE AUDIT] Inherited prev_hash {inherited[:12]}...\n")
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:

@@ -4,61 +4,68 @@
 
 It separates **what must never change** (human primacy, reversibility, and explicit approval gates) from **what should continuously improve** (acquired defensive rules and operational lessons), aligned with **AAIF** (`AGENTS.md` / `SKILL.md` / `MCP` / `A2A`) and **OWASP Top 10 for Agentic Applications (`ASI01`–`ASI10`)**.
 
+`AGENTS.md` is the single source of truth. IDE copies are projections of its marker block.
+
 ---
 
 ## Why TANE?
 
-- **Cryptographically Locked Core (Layer 1):** `scripts/verify_tane.py` enforces SHA-256 integrity of Layer 1 across `.cursor/rules/tane.mdc`, `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` via local Git `pre-commit` hooks and GitHub Actions CI.
-- **Zero-Dependency Physical Gate (Layer 2):** `mcp/tane_mcp.py` (Python standard library only) enforces an anti-illusion decision gate before file overwrites/deletions, strips invisible Unicode/Bidi obfuscation (`ASI01`), caps cumulative session writes (`ASI02`), and writes a SHA-256 hash-chained audit log (`.tane_audit.jsonl`, `MCP08`).
-- **Human-Approved Reflexion & Antibodies (Layer 3):** `.agents/skills/tane-guard/SKILL.md` stays idle during routine work and activates only on errors, human corrections, or blocked injections—proposing 1-line rules appended only after explicit human approval.
-- **Portable Ecosystem Interoperability (Layer 4):** `scripts/exchange_tane.py` exports Layer 3 rules into OWASP-tagged JSON (`tane-antibodies.json`) and stages external community rules in quarantine for manual review.
+- **Locked Core (Layer 1):** `python scripts/tane.py verify` checks one SHA-256 across `AGENTS.md`, `.cursor/rules/tane.mdc`, `CLAUDE.md`, and `.github/copilot-instructions.md`. A missing copy is a failure. Pull requests that change the Layer 1 block or `EXPECTED_LAYER1_HASH` fail CI.
+- **Physical Gate (Layer 2):** `mcp/tane_mcp.py` (Python standard library only) strips invisible Unicode, scans indirect prompt injection, counts `WRITTEN` records in `.tane_audit.jsonl`, and continues the hash chain across process restarts.
+- **Human-Approved Lessons (Layer 3):** `.agents/skills/tane-guard/SKILL.md` stays idle during routine work. New rules are appended to `AGENTS.md` Section 3.3 only after an explicit human yes, then `python scripts/tane.py sync`.
+- **Portable Export (Layer 4):** `python scripts/tane.py export` writes `tane-antibodies.json` and `data/tane-antibodies.jsonl` with no timestamp, so unchanged rules produce an empty diff.
 
 ---
 
 ## Quick Start
 
 ### 1. Use as a GitHub Template
-Click **Use this template** on GitHub to create a new repository with TANE guardrails pre-installed, or clone directly:
 
 ```bash
 git clone https://github.com/tane-protocol/tane.git
 cd tane
-python scripts/verify_tane.py
+python scripts/tane.py verify
 ```
 
-### 2. Run Verification & Starter Pipeline
+### 2. Verify, sync, and run the starter checks
+
 ```bash
-# Verify Layer 1 SHA-256 integrity across all agent configs
-python scripts/verify_tane.py
-
-# Run the 7-test automated red-team suite
+python scripts/tane.py verify
+python scripts/tane.py sync
+python scripts/tane.py export
 python -m unittest discover -s tests -v
-
-# Run the safe external fetch starter pipeline (offline demo)
 python examples/safe_fetch_pipeline.py --sample
 ```
 
-### 3. Enable the Physical MCP Gate
-`.cursor/mcp.json` is pre-configured to launch `python mcp/tane_mcp.py` over stdio with zero external packages. Reload MCP tools in your editor to expose:
-- `tane_read_untrusted`: Strips invisible Unicode deception and scans external URLs/files for indirect prompt injection.
-- `tane_safe_write`: Requires explicit structural diff approval before overwriting existing files or exceeding session write limits.
-- `tane_safe_delete`: Halts physical deletion and defers to human action.
+### 3. Enable the physical MCP gate
 
-### 4. Drop-In Installation for Existing Projects
-Add TANE guardrails non-destructively to an existing repository (appends the TANE kernel block to `AGENTS.md` without overwriting your existing rules):
+`.cursor/mcp.json` launches `python mcp/tane_mcp.py` over stdio. Reload MCP tools to expose:
+
+- `tane_read_untrusted` — strips invisible Unicode and flags injection text. The body stays observational data.
+- `tane_safe_write` — blocks protected paths. Overwrites and writes past the persistent cap require a human summary of at least 15 characters, or the value of `TANE_APPROVAL_SECRET` when that variable is set.
+- `tane_safe_delete` — does not delete. It stops and asks a human to act.
+
+The server anchors its workspace by walking parent directories until it finds `AGENTS.md` or `.git`.
+
+### 4. Install into an existing repository
 
 ```bash
-python scripts/install_tane.py --target /path/to/your-repo
+python scripts/tane.py install --target /path/to/your-repo
 ```
 
-### 5. Ecosystem Badge & Transparent Sponsorship
-If your repository uses TANE, you can display the verification badge in your `README.md`:
+This updates the `AGENTS.md` marker block, copies the CLI, MCP server, skill, Cursor MCP config, integrity workflow, and `DATA_LICENSE.md`, then runs `sync`. In the target repository:
+
+```bash
+python scripts/tane.py verify
+```
+
+### 5. Badge
 
 ```markdown
 [![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-protocol/tane)
 ```
 
-For vulnerability bounty rules and transparent Open Collective funding allocation, see `SECURITY.md`.
+Vulnerability reports and funding rules are in `SECURITY.md`.
 
 ---
 
@@ -66,32 +73,28 @@ For vulnerability bounty rules and transparent Open Collective funding allocatio
 
 ```text
 .
-├── AGENTS.md                           # AAIF lightweight constitutional kernel (auto-synced)
-├── CLAUDE.md                           # Claude Code governance sync target
-├── .github/
-│   ├── copilot-instructions.md         # GitHub Copilot governance sync target
-│   └── workflows/tane-integrity.yml    # CI gate blocking Layer 1 tampering on PRs
-├── .cursor/
-│   ├── mcp.json                        # Zero-dependency stdio MCP configuration
-│   └── rules/tane.mdc                  # Master 4-layer TANE specification & Layer 3 registry
-├── .agents/skills/tane-guard/SKILL.md  # AAIF progressive-disclosure immune skill
-├── mcp/tane_mcp.py                     # Physical MCP gate & hash-chained JSONL audit logger
-├── scripts/
-│   ├── verify_tane.py                  # Cross-file Layer 1 SHA-256 verifier
-│   ├── sync_tane.py                    # Multi-agent governance synchronizer
-│   └── exchange_tane.py                # OWASP-tagged JSON exporter & quarantine importer
-├── examples/safe_fetch_pipeline.py     # Starter template for safe external data ingestion
-├── tests/test_tane_redteam.py          # Automated 7-case red-team & audit test suite
-├── tane-antibodies.json                # Portable CC BY-SA 4.0 antibody & lesson dataset
-├── CONTRIBUTING.md                     # Open-edge / immutable-core contribution rules
-└── LICENSE                             # Dual license (MIT for code, CC BY-SA 4.0 for rules)
+├── AGENTS.md                              # Canonical 4-layer protocol
+├── CLAUDE.md                              # Synced projection
+├── DATA_LICENSE.md                        # CC BY-SA 4.0 for rules, skills, datasets
+├── LICENSE                                # MIT for executable code
+├── llms.txt                               # Index pointing at AGENTS.md and README.md
+├── tane-antibodies.json                   # Deterministic CC BY-SA export
+├── data/tane-antibodies.jsonl             # Deterministic JSONL export
+├── .cursor/rules/tane.mdc                 # Synced projection plus Cursor front matter
+├── .cursor/mcp.json                       # stdio MCP launch config
+├── .github/copilot-instructions.md        # Synced projection
+├── .github/workflows/tane-integrity.yml   # verify, clean sync/export, PR hash guard, tests
+├── .github/pull_request_template.md
+├── .agents/skills/tane-guard/SKILL.md
+├── mcp/tane_mcp.py
+├── scripts/tane.py                        # verify, sync, export, stage, install
+├── examples/safe_fetch_pipeline.py
+└── tests/test_tane_redteam.py
 ```
 
 ---
 
-## Dual License Architecture
+## Licenses
 
-- **MIT License:** Applies to executable code in `scripts/`, `mcp/`, `examples/`, `tests/`, and `.github/workflows/`.
-- **CC BY-SA 4.0:** Applies to protocol specifications, agent skills, and evolved rule registries in `.cursor/rules/tane.mdc`, `.agents/skills/`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `tane-antibodies.json`, and documentation.
-
-See `LICENSE` and `CONTRIBUTING.md` for details.
+- **MIT** (`LICENSE`): code under `scripts/`, `mcp/`, `examples/`, `tests/`, and `.github/workflows/`.
+- **CC BY-SA 4.0** (`DATA_LICENSE.md`): `AGENTS.md` and its synced copies, the skill, and the antibody datasets.

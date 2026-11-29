@@ -18,13 +18,60 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Verify Layer 1 SHA-256 baseline across all agent files
-        run: python scripts/verify_tane.py
+      - name: Verify Layer 1 SHA-256 baseline across all governance files
+        run: python scripts/tane.py verify
 
-      - name: Check multi-agent sync consistency
+      - name: Sync and export must not drift from the committed tree
         run: |
-          python scripts/sync_tane.py
-          git diff --exit-code AGENTS.md CLAUDE.md .github/copilot-instructions.md
+          python scripts/tane.py sync
+          python scripts/tane.py export
+          git diff --exit-code
+
+      - name: Reject Layer 1 or baseline-hash edits
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin main --depth=1
+          git diff origin/main -- AGENTS.md scripts/tane.py || true
+          python - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          LAYER1_RE = re.compile(
+              r"(^## LAYER 1: IMMUTABLE CORE.*?)(?=\n---\n)",
+              re.MULTILINE | re.DOTALL,
+          )
+          HASH_RE = re.compile(r'^EXPECTED_LAYER1_HASH\s*=\s*"([^"]+)"', re.MULTILINE)
+
+          def show(path: str) -> str:
+              proc = subprocess.run(
+                  ["git", "show", f"origin/main:{path}"],
+                  capture_output=True,
+                  check=False,
+              )
+              if proc.returncode != 0:
+                  sys.exit(f"Cannot read origin/main:{path}")
+              return proc.stdout.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+
+          def layer1(text: str) -> str:
+              match = LAYER1_RE.search(text.replace("\r\n", "\n").replace("\r", "\n"))
+              if not match:
+                  sys.exit("Layer 1 block missing")
+              return match.group(1).strip()
+
+          def constant(text: str) -> str:
+              match = HASH_RE.search(text)
+              if not match:
+                  sys.exit("EXPECTED_LAYER1_HASH missing")
+              return match.group(1)
+
+          if layer1(show("AGENTS.md")) != layer1(Path("AGENTS.md").read_text(encoding="utf-8")):
+              sys.exit("Layer 1 block changed relative to origin/main")
+          if constant(show("scripts/tane.py")) != constant(Path("scripts/tane.py").read_text(encoding="utf-8")):
+              sys.exit("EXPECTED_LAYER1_HASH changed relative to origin/main")
+          print("Layer 1 block and EXPECTED_LAYER1_HASH match origin/main")
+          PY
 
       - name: Run automated red-team and audit tests
         run: python -m unittest discover -s tests -v
