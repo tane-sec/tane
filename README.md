@@ -78,6 +78,8 @@ python scripts/tane.py snippet
 [![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-sec/tane)
 ```
 
+Official account: [x.com/tane_sec](https://x.com/tane_sec)
+
 Vulnerability reports and funding rules are in `SECURITY.md`.
 
 ### 7. Protect `main` after publication
