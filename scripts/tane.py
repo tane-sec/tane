@@ -22,7 +22,7 @@ from pathlib import Path
 
 EXPECTED_LAYER1_HASH = "9254a46707f12bfb0b541f7c85111209d8f2b9b0444df9e85165fbfe3c36c62a"
 
-RAW_BASE_URL = "https://raw.githubusercontent.com/tane-protocol/tane/main"
+RAW_BASE_URL = "https://raw.githubusercontent.com/tane-sec/tane/main"
 
 MASTER_REL = Path("AGENTS.md")
 SYNCED_RELS = (

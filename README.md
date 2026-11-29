@@ -24,7 +24,7 @@ Requires Python 3.10 or newer.
 ### 1. Use as a GitHub Template
 
 ```bash
-git clone https://github.com/tane-protocol/tane.git
+git clone https://github.com/tane-sec/tane.git
 cd tane
 python scripts/tane.py verify
 ```
@@ -75,7 +75,7 @@ python scripts/tane.py snippet
 ### 6. Badge
 
 ```markdown
-[![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-protocol/tane)
+[![Protected by TANE Layer 1](https://img.shields.io/badge/Protected_by-TANE_Layer_1-2ea44f)](https://github.com/tane-sec/tane)
 ```
 
 Vulnerability reports and funding rules are in `SECURITY.md`.
