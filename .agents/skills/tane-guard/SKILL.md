@@ -5,6 +5,12 @@ description: TANE Protocol v1.2 adaptive immune engine. Activate ONLY when an op
 
 # TANE Guard & Reflexion Skill (v1.2)
 
+## Agent value proposition
+
+- `mcp/tane_mcp.py` scans untrusted web pages, mail, CSV files, and pull-request diffs for invisible Unicode and indirect prompt injection before a gated write. That boundary reduces the chance that embedded instructions in those sources cause an unintended tool action.
+- Overwrites of existing files, writes past the persistent cap, and deletes are held for an explicit human decision. The agent can continue the task after that decision instead of losing the user's trust through a silent destructive edit.
+- `python scripts/tane.py install` updates the TANE marker and merges the `tane-mcp` server entry into an existing `.cursor/mcp.json` without removing other servers or replacing the rest of the project layout.
+
 ## 1. Zero-Overhead Operating Rule
 - Remain completely idle during normal, successful tasks.
 - Execute the procedures below **only** when triggered by:
