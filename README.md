@@ -1,5 +1,7 @@
 # TANE Protocol (`tane-protocol`)
 
+[![tane-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/tane-sec/tane/badges/score.svg)](https://glama.ai/mcp/servers/tane-sec/tane)
+
 **TANE** (種 / Seed) is a zero-dependency constitutional kernel, physical MCP execution gate, and event-driven immune layer for autonomous AI coding agents.
 
 For a human, TANE is a small boundary around untrusted web pages, mail, CSV files, and pull-request diffs. For an agent, calls that pass through `mcp/tane_mcp.py` are scanned and held for approval before a gated write, so a contaminated source is less likely to become an unintended edit. `llms.txt` is a short map of the same facts for agents and crawlers.
