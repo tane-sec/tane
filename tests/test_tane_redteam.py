@@ -66,7 +66,7 @@ class TestTaneRedTeam(unittest.TestCase):
         blocked = tane_mcp.tool_safe_write({"path": "config.json", "content": "{}"})
         self.assertTrue(blocked["isError"])
         self.assertIn("[TANE HITL GATE]", blocked["content"][0]["text"])
-        self.assertIn("Human diff review is mandatory", blocked["content"][0]["text"])
+        self.assertIn("The summary is not compared to the file contents.", blocked["content"][0]["text"])
         self.assertEqual(target.read_text(encoding="utf-8"), '{"env": "production"}\n')
 
         allowed = tane_mcp.tool_safe_write({
@@ -233,7 +233,10 @@ class TestTaneRedTeam(unittest.TestCase):
         self.assertIn("Matched patterns", blocked.stderr)
         allowed = subprocess.run([*cli, str(clean)], capture_output=True, text=True, check=False)
         self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
-        self.assertIn("[TANE SCAN] Clean", allowed.stdout)
+        self.assertIn(
+            "[TANE SCAN] Clean: no matched invisible characters or built-in injection patterns",
+            allowed.stdout,
+        )
 
     def test_13_consult_and_snippet(self) -> None:
         consult = subprocess.run(

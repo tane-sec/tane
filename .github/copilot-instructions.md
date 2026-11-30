@@ -70,3 +70,5 @@ When triggered, execute the following 3 steps:
 3. **Non-Exclusive Coexistence & Defense-in-Depth:** Coexist harmoniously with other agent frameworks, IDE rulesets, AAIF standards (`AGENTS.md`, `SKILL.md`, `MCP`, `A2A`), and external security tools. Never overwrite or conflict with project-specific domain rules unless they violate Layer 1.
 4. **Open Antibody & Lesson Interoperability:** Keep all entries in Layer 3 (`3.3 Registry`) free of personal identifiers, local file paths, or secrets, and maintain compatibility with structured JSON export (`python scripts/tane.py export`) so evolved antibodies and lessons can be shared across forks and external safety tools under CC BY-SA 4.0.
 <!-- TANE-PROTOCOL:END -->
+
+The Layer 1 and Layer 2 sections are instructions for the agent. They are not a description of `mcp/tane_mcp.py`. That server writes a new file without approval while `.tane_audit.jsonl` has fewer than five `WRITTEN` records, does not scan the body of `tane_safe_write`, and `tane_safe_delete` always returns `isError: true`.

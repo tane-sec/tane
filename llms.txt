@@ -4,26 +4,15 @@
 
 ## Overview
 
-TANE Protocol v1.2.0 is a zero-dependency kernel, an optional MCP server (`mcp/tane_mcp.py`), and a lesson record for AI coding agents. `python scripts/tane.py verify` hashes the Layer 1 block in `AGENTS.md` and in the synced copies. Layers 2–4 in that file are not covered by the hash.
+TANE Protocol v1.2 is a zero-dependency kernel and an optional MCP server (`mcp/tane_mcp.py`) for AI coding agents. `python scripts/tane.py verify` hashes the Layer 1 block in `AGENTS.md` and in the synced copies. Layers 2–4 in that file are not covered by the hash.
 
-## Design charter
+## Runtime and publication
 
-Stated aims. None of these lines add enforcement beyond the code in this repository.
-
-- purpose: coexistence and mutual benefit of humans and AI
-- means: `python scripts/tane.py install` copies the seed into another repository. A person appends a Section 3.3 lesson after approving that line. `tane_safe_write` cannot write `AGENTS.md`.
-- method: first-principles engineering. Describe the behavior the code has, including its limits.
-- single_ai_independence: the marker is projected to `.cursor/rules/tane.mdc`, `CLAUDE.md`, and `.github/copilot-instructions.md`. `scripts/tane.py` and `mcp/tane_mcp.py` use the Python standard library only and do not call a model vendor.
-- aims:
-  - 目的達成性: the commands and MCP tools below do the jobs named in this file
-  - 播種性: `install` copies the CLI, MCP server, skill, workflow, `LICENSE`, and `DATA_LICENSE.md`, merges `tane-mcp` into an existing `.cursor/mcp.json`, and leaves other MCP servers in place
-  - 生存性: `verify` fails when a Layer 1 block or a synced copy is missing or the hash differs. The active GitHub ruleset `protect-main` blocks deletion of `main`, blocks non-fast-forward pushes, requires a pull request, and requires the status check `verify-tane`
-  - fruits:
-    - accident_containment: `tane_read_untrusted` and `python scripts/tane.py scan` strip invisible Unicode and report injection-pattern matches. `tane_safe_write` rejects protected paths, unapproved overwrites, and writes once five `WRITTEN` records exist. Editor tools that never call the MCP server are outside that gate
-    - audit_record: MCP tool calls append a hash-chained line to `.tane_audit.jsonl`
-    - short_text: `llms.txt` and the compact `.cursor/rules/tane.mdc` carry less protocol text than the full `AGENTS.md`. This repository does not measure token counts
-  - 軽量性: Python 3.10 or newer and the standard library. No third-party package is required to run `verify` or the MCP server
-  - 改善性: a person edits `AGENTS.md` Section 3.3, then runs `python scripts/tane.py sync`
+- `scripts/tane.py` and `mcp/tane_mcp.py` use the Python standard library only.
+- The protocol marker is copied to `.cursor/rules/tane.mdc`, `CLAUDE.md`, and `.github/copilot-instructions.md`.
+- GitHub: https://github.com/tane-sec/tane
+- Glama: https://glama.ai/mcp/servers/tane-sec/tane
+- Hugging Face dataset (CC BY-SA 4.0): https://huggingface.co/datasets/tane-sec/tane-antibodies
 
 ## Technical requirements
 
@@ -54,5 +43,3 @@ Stated aims. None of these lines add enforcement beyond the code in this reposit
 - `.agents/skills/tane-guard/SKILL.md` — agent skill for the reflexion loop and the behavior above
 - `mcp/tane_mcp.py` — MCP server
 - `SECURITY.md` — vulnerability reports and the funding status (no channel is open)
-- GitHub: https://github.com/tane-sec/tane
-- Hugging Face dataset (CC BY-SA 4.0): https://huggingface.co/datasets/tane-sec/tane-antibodies

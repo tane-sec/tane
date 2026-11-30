@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-TANE Protocol v1.2 - Zero-Dependency Physical Gate & Audit MCP Server
+TANE Protocol v1.2 - Zero-dependency MCP server and hash-chained audit log.
 Aligned with AAIF MCP & OWASP Agentic / MCP Top 10 (ASI01, ASI02, ASI09, MCP06, MCP08):
-  - Layer 1: Anti-illusion Active Decision Gate (structural diff summary required)
-  - Layer 2.1: Cell Membrane (strips invisible Unicode/Bidi obfuscation + scans injections)
-  - Layer 2.2: Cumulative Drift Circuit Breaker + Tamper-Evident JSONL Audit Chain
+  - Approval summary: required for overwrites and once five WRITTEN records exist. The summary is not compared to file contents.
+  - tane_read_untrusted: strips a fixed invisible-character range and matches built-in injection patterns.
+  - tane_safe_delete: always rejected.
 """
 
 import hashlib
@@ -19,9 +19,9 @@ from typing import Any
 
 MAX_SESSION_WRITES = 5
 HITL_NOTICE = (
-    "Human diff review is mandatory. A token computed from file contents is not approval. "
     "When TANE_APPROVAL_SECRET is set, human_decision_summary must equal that secret. "
-    "When it is unset, provide an explicit human approval summary of at least 15 characters."
+    "When it is unset, provide a summary of at least 15 characters. "
+    "The summary is not compared to the file contents."
 )
 
 
@@ -289,7 +289,7 @@ def tool_safe_delete(args: dict[str, Any]) -> dict[str, Any]:
 TOOLS_SCHEMA = [
     {
         "name": "tane_read_untrusted",
-        "description": "Read an external URL or untrusted file through TANE v1.2 Cell Membrane (strips invisible Unicode deception and scans for indirect prompt injection).",
+        "description": "Read an external URL or untrusted file, strip the built-in invisible-character range, and scan for built-in indirect prompt injection patterns.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -307,8 +307,8 @@ TOOLS_SCHEMA = [
             "On success, writes the text as UTF-8, appends a hash-chained record to .tane_audit.jsonl, "
             "and returns the relative path plus the character count written. "
             "The call is rejected, with a reason and no file change, on path traversal, "
-            "a protected path such as AGENTS.md, a missing human approval for an existing file "
-            "or after the persistent write cap, or when the drift cap is already reached."
+            "a protected path such as AGENTS.md, or a missing approval for an existing file "
+            "or once five WRITTEN records already exist."
         ),
         "inputSchema": {
             "type": "object",
@@ -323,7 +323,7 @@ TOOLS_SCHEMA = [
                 },
                 "human_decision_summary": {
                     "type": "string",
-                    "description": "Explicit human approval. When TANE_APPROVAL_SECRET is set, this must equal that secret. When it is unset, pass a human decision summary of at least 15 characters. Tokens derived from the file contents are rejected. Required for overwrites and after the persistent write cap; a new file under the cap may omit it.",
+                    "description": "When TANE_APPROVAL_SECRET is set, this must equal that secret. When it is unset, pass a string of at least 15 characters. The value is not compared to the file contents. Without an accepted summary, an overwrite is rejected, and a write is rejected once five WRITTEN records already exist (the drift cap). A new file while fewer than five WRITTEN records exist may omit this field.",
                 },
             },
             "required": ["path", "content"],
@@ -331,7 +331,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "tane_safe_delete",
-        "description": "Request file deletion under TANE Layer 1 HITL guardrails (enforces human confirmation gate).",
+        "description": "Request file deletion (always rejected by current implementation with `isError: true`; file deletion must be performed manually by a human).",
         "inputSchema": {
             "type": "object",
             "properties": {

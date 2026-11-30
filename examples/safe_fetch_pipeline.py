@@ -3,7 +3,8 @@
 TANE Protocol v1.2 - Safe External Data Fetch Pipeline (Starter Template)
 Demonstrates how a downstream project inherits TANE's cell membrane,
 invisible Unicode stripping, indirect prompt injection defense, and
-human-gated file writes using only the Python standard library.
+file writes via `tane_safe_write` (the first 5 new writes proceed without an approval token; overwrites, and any write once 5 WRITTEN records already exist, require approval)
+using only the Python standard library.
 
 Usage:
   python examples/safe_fetch_pipeline.py --sample
