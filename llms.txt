@@ -1,20 +1,44 @@
 # TANE Protocol
 
-> Machine-readable index. Governance is defined in AGENTS.md, not in this file.
+> Machine-readable index. The protocol text is in AGENTS.md. This file does not add rules.
 
 ## Overview
 
-TANE Protocol v1.2.0 is a zero-dependency constitutional kernel, a physical MCP gate, and an adaptive immune record for autonomous AI agents. The design is aligned with OWASP guidance for agentic applications. Layer 1 is an immutable human-primacy block. Later layers record defensive rules only after explicit human approval.
+TANE Protocol v1.2.0 is a zero-dependency kernel, an optional MCP server (`mcp/tane_mcp.py`), and a lesson record for AI coding agents. `python scripts/tane.py verify` hashes the Layer 1 block in `AGENTS.md` and in the synced copies. Layers 2–4 in that file are not covered by the hash.
+
+## Design charter
+
+Stated aims. None of these lines add enforcement beyond the code in this repository.
+
+- purpose: coexistence and mutual benefit of humans and AI
+- means: `python scripts/tane.py install` copies the seed into another repository. A person appends a Section 3.3 lesson after approving that line. `tane_safe_write` cannot write `AGENTS.md`.
+- method: first-principles engineering. Describe the behavior the code has, including its limits.
+- single_ai_independence: the marker is projected to `.cursor/rules/tane.mdc`, `CLAUDE.md`, and `.github/copilot-instructions.md`. `scripts/tane.py` and `mcp/tane_mcp.py` use the Python standard library only and do not call a model vendor.
+- aims:
+  - 目的達成性: the commands and MCP tools below do the jobs named in this file
+  - 播種性: `install` copies the CLI, MCP server, skill, workflow, `LICENSE`, and `DATA_LICENSE.md`, merges `tane-mcp` into an existing `.cursor/mcp.json`, and leaves other MCP servers in place
+  - 生存性: `verify` fails when a Layer 1 block or a synced copy is missing or the hash differs. The active GitHub ruleset `protect-main` blocks deletion of `main`, blocks non-fast-forward pushes, requires a pull request, and requires the status check `verify-tane`
+  - fruits:
+    - accident_containment: `tane_read_untrusted` and `python scripts/tane.py scan` strip invisible Unicode and report injection-pattern matches. `tane_safe_write` rejects protected paths, unapproved overwrites, and writes once five `WRITTEN` records exist. Editor tools that never call the MCP server are outside that gate
+    - audit_record: MCP tool calls append a hash-chained line to `.tane_audit.jsonl`
+    - short_text: `llms.txt` and the compact `.cursor/rules/tane.mdc` carry less protocol text than the full `AGENTS.md`. This repository does not measure token counts
+  - 軽量性: Python 3.10 or newer and the standard library. No third-party package is required to run `verify` or the MCP server
+  - 改善性: a person edits `AGENTS.md` Section 3.3, then runs `python scripts/tane.py sync`
 
 ## Technical requirements
 
 - Python 3.10 or newer.
 - The runtime in `scripts/tane.py` and `mcp/tane_mcp.py` uses the Python standard library only.
-- `python scripts/tane.py install` merges a `tane-mcp` entry into an existing `.cursor/mcp.json` and leaves other MCP server entries in place.
+- `python scripts/tane.py install` merges a `tane-mcp` entry into an existing `.cursor/mcp.json` and leaves other MCP server entries in place. The command does not check an approval secret.
 
-## Human authority
+## MCP write and delete behavior
 
-`install`, and any write that targets a protected governance or audit path, is specified to run only after the human user has given explicit permission for that action. The MCP gate records the decision. It does not treat a file-derived token as approval.
+- `tane_safe_write` rejects a path in `PROTECTED_PATHS`, including `AGENTS.md`, the synced governance copies, `scripts/tane.py`, `mcp/tane_mcp.py`, and `.tane_audit.jsonl`. The file is not written. A `human_decision_summary` does not lift that rejection.
+- A new file is written when `.tane_audit.jsonl` has fewer than five records with `"status": "WRITTEN"`. A missing, short, or non-matching `human_decision_summary` does not reject that call, including when `TANE_APPROVAL_SECRET` is set.
+- An existing file is written only when approval passes. A write when that `WRITTEN` count is already 5 or more proceeds only when approval passes.
+- Approval passes when `TANE_APPROVAL_SECRET` is set and `human_decision_summary` equals that value, or when the variable is unset and the summary length is at least 15 characters. With the variable unset, that string is caller-supplied text and is not proof of a human keystroke.
+- `tane_safe_write` does not strip invisible characters and does not scan its body for injection patterns. `tane_read_untrusted` performs that scan and still returns the body as data.
+- `tane_safe_delete` has no approval argument. Every call is rejected and the file stays in place. A person deletes the file manually.
 
 ## Commands
 
@@ -26,8 +50,9 @@ TANE Protocol v1.2.0 is a zero-dependency constitutional kernel, a physical MCP 
 
 ## Primary files and locations
 
-- `AGENTS.md` — immutable constitution, operating boundaries, and the acquired-antibody registry
-- `.agents/skills/tane-guard/SKILL.md` — agent skill for adoption and day-to-day operation
+- `AGENTS.md` — the Layer 1 section is the only block fixed by the SHA-256 in `EXPECTED_LAYER1_HASH`. Layers 2–4 and Section 3.3 are in the same file and are outside that hash
+- `.agents/skills/tane-guard/SKILL.md` — agent skill for the reflexion loop and the behavior above
 - `mcp/tane_mcp.py` — MCP server
+- `SECURITY.md` — vulnerability reports and the funding status (no channel is open)
 - GitHub: https://github.com/tane-sec/tane
 - Hugging Face dataset (CC BY-SA 4.0): https://huggingface.co/datasets/tane-sec/tane-antibodies

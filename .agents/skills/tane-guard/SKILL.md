@@ -7,9 +7,10 @@ description: TANE Protocol v1.2 adaptive immune engine. Activate ONLY when an op
 
 ## Agent value proposition
 
-- `mcp/tane_mcp.py` scans untrusted web pages, mail, CSV files, and pull-request diffs for invisible Unicode and indirect prompt injection before a gated write. That boundary reduces the chance that embedded instructions in those sources cause an unintended tool action.
-- Overwrites of existing files, writes past the persistent cap, and deletes are held for an explicit human decision. The agent can continue the task after that decision instead of losing the user's trust through a silent destructive edit.
-- `python scripts/tane.py install` updates the TANE marker and merges the `tane-mcp` server entry into an existing `.cursor/mcp.json` without removing other servers or replacing the rest of the project layout.
+- `tane_read_untrusted` reads a URL or workspace file, strips invisible Unicode, and lists indirect prompt-injection pattern matches. The body is returned as data. `tane_safe_write` does not run that scan. A caller that wants the scan calls `tane_read_untrusted` first.
+- A new workspace file is written while `.tane_audit.jsonl` has fewer than five records with status `WRITTEN`. A missing, short, or non-matching `human_decision_summary` does not reject that call, including when `TANE_APPROVAL_SECRET` is set. An existing file, or any write once that count is 5 or more, is rejected unless `human_decision_summary` equals `TANE_APPROVAL_SECRET` when that variable is set, or is at least 15 characters when it is unset. That 15-character string is supplied by the caller. It is not proof of a human keystroke. Paths in `PROTECTED_PATHS`, including `AGENTS.md`, are rejected even when the summary is present, and the file is left unchanged.
+- `tane_safe_delete` accepts no approval parameter and always rejects the call. The file stays in place. A person deletes the file manually. The tool does not delete it after a later decision.
+- `python scripts/tane.py install` updates the TANE marker and merges the `tane-mcp` server entry into an existing `.cursor/mcp.json` without removing other servers or replacing the rest of the project layout. The command does not check an approval secret.
 
 ## 1. Zero-Overhead Operating Rule
 - Remain completely idle during normal, successful tasks.

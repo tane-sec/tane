@@ -10,10 +10,13 @@ If you discover a method to bypass TANE's Layer 1 approval gates, the cell membr
 - Pull requests that change that block or the constant fail `.github/workflows/tane-integrity.yml`.
 - `mcp/tane_mcp.py` is an optional gate. Editor tools that do not call it are outside its reach. When `TANE_APPROVAL_SECRET` is unset, a 15-character summary is an audit annotation supplied by the caller, not proof of a human keystroke.
 
-## 3. Dual-Pool Transparent Funding Policy
-`tane-protocol` accepts voluntary sponsorships via Open Collective (`tane-protocol`) to sustain long-term verification and ecosystem defense.
-- **No Governance Influence:** Sponsorship grants zero authority to alter, weaken, or bypass Layer 1 (`IMMUTABLE CORE`).
-- **Zero Personal Payout:** Maintainers receive no personal salary or cash withdrawals.
-- **Dual Allocation:**
-  1. **Infrastructure & Verification Pool:** Direct reimbursement of verifiable project expenses (domain registration, CI/testing compute, and model evaluation costs).
-  2. **Ecosystem Antibody Bounty Pool:** Paid out to external contributors who submit reproducible bypass proofs and accepted `[TANE ANTIBODY]` rules, subject to available pool balance.
+## 3. Funding status
+No funding channel is open. This project has no receiving account. No donation or sponsorship has been received through the project, and the project has no balance and no expenditure. The Open Collective slug `tane-protocol` is not an open collective. GitHub Sponsors is not enabled for the account `tane-sec`. This repository does not include `.github/FUNDING.yml`.
+
+### Future design (no channel open)
+The four points below are design constraints for a channel that does not exist yet. They do not describe a current account, pool, receipt, or payout.
+
+- **会計の個人分離:** Project accounting stays separate from any personal account.
+- **Layer 1 への非干渉:** A payer receives no authority to change, weaken, or bypass Layer 1.
+- **特定ベンダー優遇禁止:** The channel grants no vendor preferential standing.
+- **事後還元原則:** Funds are applied after a recorded project cost or an accepted contribution exists.
