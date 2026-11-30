@@ -48,8 +48,7 @@ ENTRY_RE = re.compile(
 
 DEFAULT_FRONT_MATTER = (
     "---\n"
-    "description: TANE Protocol v1.2 - Immutable Human-in-the-Loop core, "
-    "anti-deskilling capability transfer, immune defense, and event-driven Reflexion evolution.\n"
+    "description: TANE Protocol v1.2 agent copy of Layer 1 and Layer 2.\n"
     "alwaysApply: true\n"
     "---\n"
 )
@@ -135,7 +134,12 @@ def front_matter_of(existing: str) -> str:
 KERNEL_POINTER = (
     "The antibody and lesson registry is canonical only in `AGENTS.md` Section 3.3. "
     "Do not append rules to this always-on Layer 1-2 projection. "
-    "After an approved append, run `python scripts/tane.py sync`."
+    "After an approved append, run `python scripts/tane.py sync`.\n"
+    "\n"
+    "The Layer 1 and Layer 2 sections are instructions for the agent. "
+    "They are not a description of `mcp/tane_mcp.py`. "
+    "That server writes a new file without approval while `.tane_audit.jsonl` has fewer than five `WRITTEN` records, "
+    "does not scan the body of `tane_safe_write`, and `tane_safe_delete` always returns `isError: true`."
 )
 
 
@@ -469,7 +473,7 @@ def scan(target: str) -> int:
             file=sys.stderr,
         )
         return 1
-    print(f"[TANE SCAN] Clean: no invisible Unicode or indirect prompt injection in {target}.")
+    print(f"[TANE SCAN] Clean: no matched invisible characters or built-in injection patterns in {target}.")
     return 0
 
 

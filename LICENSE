@@ -1,8 +1,3 @@
-Scope:
-
-- MIT License (below): code in `scripts/`, `mcp/`, `examples/`, `tests/`, and `.github/` (workflows and other automation).
-- CC BY-SA 4.0 (`DATA_LICENSE.md`): the protocol specification, skills, and antibody datasets, including `AGENTS.md` and its synced copies, `tane-antibodies.json`, and `data/`.
-
 MIT License
 
 Copyright (c) 2026 tane-protocol contributors
